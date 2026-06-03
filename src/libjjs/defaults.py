@@ -1,12 +1,10 @@
-from .nodes import Nodes
-
-_nodes = Nodes()
+from . import nodes
 
 _NODE_BUILDERS: dict[str, str] = {
     "WAIT": "WAIT",
     "SKILL": "SKILL",
     "SPECIAL": "SPECIAL",
-    "ANIM": "ANIM",
+    "ANIMATION": "ANIMATION",
     "SFX": "SOUND",
     "VELO": "VELOCITY",
     "CONNECT": "CONNECT",
@@ -27,7 +25,7 @@ _NODE_BUILDERS: dict[str, str] = {
     "LOOP": "LOOP",
 }
 
-NODE_DEFAULTS = {k: getattr(_nodes, v)() for k, v in _NODE_BUILDERS.items()}
+NODE_DEFAULTS = {k: getattr(nodes, v)() for k, v in _NODE_BUILDERS.items()}
 
 
 PROPERTIES_DEFAULTS = {

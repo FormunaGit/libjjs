@@ -5,13 +5,17 @@ from typing import Literal
 import zstd
 
 from .defaults import CONDITIONS_DEFAULTS, NODE_DEFAULTS, PROPERTIES_DEFAULTS
-from .nodes import Nodes
+from .nodes import VISUAL
 from .types import BodyParts, GenericSkill
 from .utils import Properties
 
 
 class Character:
     def __init__(self, hide_character_extras: bool = False):
+        """Initialize a Character instance.
+
+        :param hide_character_extras: Whether to hide character extras by default. (!! This also removes all player accessories like hair.)
+        """
         self.raw: list[GenericSkill] = []
         self.create = self.CreateHelper(self)
         if hide_character_extras:
@@ -19,12 +23,10 @@ class Character:
                 "init__HideCharacterExtras",
                 [
                     # hide everything
-                    Nodes().VISUAL("Visibility", opacity=1, alt_opacity=1),
+                    VISUAL("Visibility", opacity=1, alt_opacity=1),
                     # show limbs
                     *[
-                        Nodes().VISUAL(
-                            "Visibility", opacity=0, alt_opacity=0, body_part=limb
-                        )
+                        VISUAL("Visibility", opacity=0, alt_opacity=0, limb=limb)
                         for limb in [
                             p for p in BodyParts.__args__ if p != "HumanoidRootPart"
                         ]
@@ -36,12 +38,18 @@ class Character:
             )
 
     def create_raw_skill(self, skill_data: GenericSkill):
+        """Add raw JSON to the character. Not recommended, just use libjjs.nodes...
+
+        :param skill_data: The skill data to add, in a JSON string
+        """
         self.raw.append(skill_data)
 
     def export_raw(self) -> str:
+        """Export the character as a raw JSON string."""
         return json.dumps(self.raw, separators=(",", ":"))
 
     def export_character_code(self) -> str:
+        """Export the character as a JJS-compatible character code."""
         zstd_encoded = zstd.compress(self.export_raw().encode("utf-8"))
         base64_encoded = base64.b64encode(zstd_encoded)
         return base64_encoded.decode("utf-8")
@@ -165,7 +173,7 @@ class Character:
             name: str,
             line: list[dict],
             kind: Literal["SKILL", "SPECIAL", "MELEE", "CHASE", "AWAKENING"] = "SKILL",
-            cooldown: int | None = None,
+            cooldown: float = 0,
             key: int | None = None,
             add: bool = False,
             duration: int | None = None,
@@ -174,6 +182,20 @@ class Character:
             conditions: list[dict] | None = None,
             branches: dict[str, dict] | None = None,
         ):
+            """Create a skill for the character.
+
+            :param name: The name of the skill.
+            :param line: A list of skill nodes. Use `libjjs.nodes` to create these.
+            :param kind: The kind of skill. (SKILL, SPECIAL, MELEE, CHASE, or AWAKENING)
+            :param cooldown: The cooldown time of the skill in seconds.
+            :param key: The key of the skill. Leave empty to auto-assign.
+            :param add: No idea what this does. If you do know, please write documentation here.
+            :param duration: Awakening-exclusive, the awakening's duration in seconds.
+            :param delay: No idea what this does. If you do know, please write documentation here.
+            :param properties: The properties of the skill. Use `libjjs.Properties()` for these.
+            :param conditions: The conditions of the skill. Use `libjjs.conditions` for these.
+            :param branches: The branches of the skill. Use `libjjs.Branch()` to create these.
+            """
             data: dict[str, object] = {
                 "NAME": name,
                 "DATA": self._build_data(line, properties, conditions, branches),
