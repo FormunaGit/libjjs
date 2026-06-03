@@ -1,6 +1,5 @@
 from .nodes import Nodes
 
-
 _nodes = Nodes()
 
 _NODE_BUILDERS: dict[str, str] = {
@@ -28,9 +27,7 @@ _NODE_BUILDERS: dict[str, str] = {
     "LOOP": "LOOP",
 }
 
-NODE_DEFAULTS: dict[str, dict[str, object]] = {
-    k: getattr(_nodes, v)() for k, v in _NODE_BUILDERS.items()
-}
+NODE_DEFAULTS = {k: getattr(_nodes, v)() for k, v in _NODE_BUILDERS.items()}
 
 
 PROPERTIES_DEFAULTS = {
