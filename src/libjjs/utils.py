@@ -19,7 +19,7 @@ def Branch(
         return {
             "nodes": nodes,
             "conditions": conditions or [],
-        }  # for some reason jjs still tries to add cusotm properties, TODO: fix that
+        }  # for some reason jjs still tries to add custom properties, TODO: fix that
 
 
 def Properties(

@@ -103,16 +103,16 @@ wheels = [
 
 [[package]]
 name = "libjjs"
-version = "3.2.0"
+version = "3.2.1"
 source = { editable = "." }
 dependencies = [
-    { name = "backports-zstd" },
+    { name = "backports-zstd", marker = "python_full_version < '3.14'" },
     { name = "rich" },
 ]
 
 [package.metadata]
 requires-dist = [
-    { name = "backports-zstd", specifier = ">=1.9.0" },
+    { name = "backports-zstd", marker = "python_full_version < '3.14'", specifier = ">=1.9.0" },
     { name = "rich", specifier = ">=15.0.0" },
 ]
 
