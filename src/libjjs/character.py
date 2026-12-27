@@ -1,8 +1,12 @@
 import base64
 import json
+import sys
 from typing import Literal
 
-import zstd
+if sys.version_info >= (3, 14):
+    from compression import zstd
+else:
+    from backports import zstd
 
 from .defaults import CONDITIONS_DEFAULTS, NODE_DEFAULTS, PROPERTIES_DEFAULTS
 from .types import GenericSkill

@@ -1,8 +1,12 @@
 import base64
 import json
+import sys
 from typing import Any
 
-import zstd
+if sys.version_info >= (3, 14):
+    from compression import zstd
+else:
+    from backports import zstd
 from rich import print_json
 
 
@@ -32,7 +36,7 @@ def unpack_embedded_json(value: Any, *, max_depth: int = 10) -> Any:
     return value
 
 
-raw_code = input("Input Character Code\n").strip()
+raw_code = input("Input Character Code\n~> ").strip()
 decompressed = zstd.decompress(base64.b64decode(raw_code))
 data = unpack_embedded_json(json.loads(decompressed))
 

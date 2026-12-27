@@ -812,7 +812,7 @@ def NPC(
     ai: AIBehavior = "None",
     npc_id: str = "nil",
     base_character: BaseCharacter = "HONORED ONE",
-    character: Character | None = None,
+    character: "Character | None" = None,
     position: Sequence[float] = (0, 0, 4),
     rotation: Sequence[float] = (0, 0, 0),
     speed: Number = 1,
