@@ -181,6 +181,8 @@ class Character:
             properties: dict | None = None,
             conditions: list[dict] | None = None,
             branches: dict[str, dict] | None = None,
+            tooltip: str | None = None,
+            color: str | None = None,
         ):
             """Create a skill for the character.
 
@@ -195,6 +197,8 @@ class Character:
             :param properties: The properties of the skill. Use `libjjs.Properties()` for these.
             :param conditions: The conditions of the skill. Use `libjjs.conditions` for these.
             :param branches: The branches of the skill. Use `libjjs.Branch()` to create these.
+            :param tooltip: Exclusive to the SKILL kind, the tooltip text of the skill.
+            :param color: Awakening-exclusive, the awakening's colors separated by spaces. ("R,G,B R,G,B")
             """
             data: dict[str, object] = {
                 "NAME": name,
@@ -216,6 +220,8 @@ class Character:
                 )
                 if add:
                     data["ADD"] = add
+                if tooltip is not None:
+                    data["TOOL TIP"] = tooltip
             elif kind in ("SPECIAL", "CHASE"):
                 if cooldown is not None:
                     data["COOLDOWN"] = cooldown
@@ -224,4 +230,6 @@ class Character:
                     data["DURATION"] = duration
                 if delay is not None:
                     data["DELAY"] = delay
+                if color is not None:
+                    data["COLOR"] = color
             self.character.create_raw_skill(data)

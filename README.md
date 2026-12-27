@@ -77,14 +77,32 @@ character.create.skill(
 
 Check out demo/demo.py for a full example.
 
+Nodes are plain dicts, so settings that libjjs doesn't have an argument for yet can be added using their name in the exported JSON.
+
+```python
+import libjjs.nodes as nodes
+
+character.create.skill(
+    name="Summon",
+    line=[
+        nodes.NPC("Aggressive", "summon"),
+        nodes.WAIT(1),
+        nodes.NPC_COMMAND("summon", "Attack Target"),
+        {**nodes.WAIT(1), "CUSTOM SETTING": True},  # placeholder for any unmodeled key
+    ],
+)
+```
+
 ## Features
 
-- [x] Support for all nodes, conditions and properties
+- [x] Support for most nodes, conditions and properties
+  - Only some of the NPC and NPC Command settings are supported so far, and the Target condition's Range and Requires Sight and per-branch properties aren't yet
 - [x] Support for all 4 skill types
 - [x] Exports as a JJS-valid character code
   - I recommend you paste it into JJS to check if it's working, then copy the character block's export
 - [x] Branch support
 - [x] Variable names for animations, easing styles/directions, effects, etc
+  - Note: `Animations.Emotes` uses legacy `[24, ...]` indices that now collide with `Animations.Register`; pass emote names as strings (e.g. `nodes.ANIMATION("Legend")`) instead
 - [ ] Custom nodes
   - [ ] Domain node
 - [ ] Fake rigs

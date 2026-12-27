@@ -4,7 +4,7 @@ _NODE_BUILDERS: dict[str, str] = {
     "WAIT": "WAIT",
     "SKILL": "SKILL",
     "SPECIAL": "SPECIAL",
-    "ANIMATION": "ANIMATION",
+    "ANIM": "ANIMATION",
     "SFX": "SOUND",
     "VELO": "VELOCITY",
     "CONNECT": "CONNECT",
@@ -23,6 +23,11 @@ _NODE_BUILDERS: dict[str, str] = {
     "HITCNCL": "HIT_CANCEL",
     "SETCD": "SET_COOLDOWN",
     "LOOP": "LOOP",
+    "LOOK": "LOOK",
+    "SETMELEE": "SET_MELEE",
+    "NPCCMD": "NPC_COMMAND",
+    "NPC": "NPC",
+    "PARTICLE": "PARTICLE_EMITTER",
 }
 
 NODE_DEFAULTS = {k: getattr(nodes, v)() for k, v in _NODE_BUILDERS.items()}
@@ -49,9 +54,9 @@ CONDITIONS_DEFAULTS = {
     "JUMP": {"FLIP": False},
     "AIM": {"FLIP": False},
     "ULT": {"FLIP": False},
-    "BAR": {"AMOUNT": 2, "FLIP": False},
+    "BAR": {"AMOUNT": 5, "FLIP": False},
     "DUR": {"DURABILITY": 1},
-    "HP": {"AMOUNT": 1, "FLIP": False},
+    "HP": {"AMOUNT": 10, "FLIP": False},
     "DOMAIN": {"FLIP": False},
     "HOLD": {"FLIP": False},
 }

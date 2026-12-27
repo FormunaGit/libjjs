@@ -30,7 +30,7 @@ def IS_AWAKENED(flip: bool = False) -> dict:
     return {"K_NAME": "ULT", "FLIP": flip}
 
 
-def HAS_AWK_BAR(amount: float = 2, flip: bool = False) -> dict:
+def HAS_AWK_BAR(amount: float = 5, flip: bool = False) -> dict:
     """Check how much of the awakening bar the player has.
 
     :param amount: The amount of the awakening bar to check.
@@ -47,7 +47,7 @@ def DURABILITY(durability: float = 1) -> dict:
     return {"K_NAME": "DUR", "DURABILITY": durability}
 
 
-def HAS_HEALTH(amount: float = 1, flip: bool = False) -> dict:
+def HAS_HEALTH(amount: float = 10, flip: bool = False) -> dict:
     """Check how much health the player has. (may be inacurate, please change if so)
 
     :param amount: The amount of health to check.

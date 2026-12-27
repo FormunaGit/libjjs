@@ -53,7 +53,7 @@ Specials = Literal[
     "Fluttering Pounce",
     "Domain Amplification",
     "No Escape",
-    "Mass BuildUp",
+    "Mass Buildup",
     "Incantation",
     "Rika",
     "Clairvoyance",
@@ -68,6 +68,7 @@ Specials = Literal[
     "Flower Field",
     "Restyle",
     "Earthen Insect Trance",
+    "Discard",
 ]
 
 Effects = Literal[
@@ -118,6 +119,12 @@ Effects = Literal[
     "Shake Medium",
     "Visibility",
     "Glow",
+    "HighlightCore",
+    "HighlightFocus",
+    "HighlightOutline",
+    "Copycat",
+    "Ground Break",
+    "Strong Lightning",
 ]
 
 AttackType = Literal[
@@ -129,6 +136,7 @@ AttackType = Literal[
 ]
 
 States = Literal[
+    "Cancel",
     "Stun",
     "IFrame",
     "NoM1",
@@ -141,6 +149,79 @@ States = Literal[
     "SpeedMultiplier",
     "JumpMultiplier",
     "Scale",
+    "InSkill",
+    "CameraMaxZoomDistance",
+    "Wakeup",
+    "NoBlock",
+    "NoMass",
+    "NoParkour",
+    "HealthMultiplier",
+    "DamageMultiplier",
+    "KnockbackMultiplier",
+    "NoDeath",
+    "Ragdoll",
+    "Character",
+    "Projection",
+    "Bleed",
+    "LastHit",
+]
+
+ParticleOrientations = Literal[
+    "FacingCamera",
+    "FacingCameraWorldUp",
+    "VelocityParallel",
+    "VelocityPerpendicular",
+]
+
+ParticleDirections = Literal[
+    "Top",
+    "Bottom",
+    "Front",
+    "Back",
+    "Left",
+    "Right",
+]
+
+ParticleShapes = Literal[
+    "Box",
+    "Cylinder",
+    "Disc",
+    "Sphere",
+]
+
+ParticleShapeInOuts = Literal[
+    "Outward",
+    "Inward",
+    "InAndOut",
+]
+
+FlipbookModes = Literal[
+    "Loop",
+    "OneShot",
+    "PingPong",
+    "Random",
+]
+
+NPCPlaystyles = Literal[
+    "None",
+    "Aggressive",
+    "Passive",
+    "Masher",
+    "Bandit",
+]
+
+NPCActions = Literal[
+    "Follow Target",
+    "Attack Target",
+    "Follow Me",
+    "Attack Me",
+    "Stop",
+    "Use Branch",
+    "Use Skill",
+    "Use Melee",
+    "Use Chase",
+    "Last Hit User",
+    "Despawn",
 ]
 
 EasingStyles = Literal[
@@ -181,6 +262,7 @@ Skills = Literal[
     "Infinite Void",
     # Vessel
     "Cursed Strike",
+    "Cursed Strikes",
     "Cursed Strike Hit",
     "Crushing Blow",
     "Divergent Fist",
@@ -348,6 +430,10 @@ Skills = Literal[
     "Surging Thorns",
     "Bud Shot",
     "Defense Response",
+    "Cursed Buds",
+    "Shining Sea of Growing Branches",
+    "Flower Field",
+    "Root Rampage",
     # True Cannon
     "Granite Blast",
     "Unsatisfied",
@@ -355,13 +441,28 @@ Skills = Literal[
     "Appetizer",
     '"What are you after?"',
     '"I had no idea..."',
-    '"This is what dessertis like!"',
+    '"This is what dessert is like!"',
     '"You weren\'t invited."',
     # Black Death
     "Festering Strikes",
     "Detach",
     "Chokehold",
     "Roach Swarm",
+    # Register
+    "Gushing Wound",
+    "Homerun",
+    "Littering",
+    "Coupon",
+    "Piano Drop",
+    "Garage Sale",
+    "Blunt Trauma",
+    "Fleche",
+    "Drone Strike",
+    "Pole Vault",
+    # Sky Assassin
+    "Blind Rage",
+    "Sky Distortion",
+    "Thin Ice Breaker",
 ]
 
 
@@ -443,14 +544,13 @@ class Animations:
         ShadowSwarm = [4, 9]
         ShadowSwarm1 = [4, 10]
         ShadowSwarm2 = [4, 11]
-        ShadowSwarm3 = [4, 12]
-        ShadowSwarmHit = [4, 13]
-        ShadowSwarmRun = [4, 14]
-        Ultimate = [4, 15]
-        Melee1 = [4, 16]
-        Melee2 = [4, 17]
-        Melee3 = [4, 18]
-        Melee4 = [4, 19]
+        ShadowSwarmHit = [4, 12]
+        ShadowSwarmRun = [4, 13]
+        Ultimate = [4, 14]
+        Melee1 = [4, 15]
+        Melee2 = [4, 16]
+        Melee3 = [4, 17]
+        Melee4 = [4, 18]
 
     class Mahoraga:
         Adaptation = [5, 1]
@@ -614,18 +714,19 @@ class Animations:
         Melee2 = [11, 8]
         Melee3 = [11, 9]
         Melee4 = [11, 10]
-        AltMelee1 = [11, 30]  # again, dunno what these are for
-        AltMelee2 = [11, 31]
-        AltMelee3 = [11, 32]
-        AltMelee4 = [11, 33]
+        AltMelee1 = [11, 11]
+        AltMelee2 = [11, 12]
+        AltMelee3 = [11, 13]
+        AltMelee4 = [11, 14]
 
     class Heian:
         Chant = [12, 1]
-        Dismantle = [12, 2]
-        FlameArrow = [12, 3]
-        Kamutoke = [12, 4]
-        MalevolentShrine = [12, 5]
-        WCS = [12, 6]
+        Cleave = [12, 2]
+        Dismantle = [12, 3]
+        FlameArrow = [12, 4]
+        Kamutoke = [12, 5]
+        MalevolentShrine = [12, 6]
+        WCS = [12, 7]
 
     class CursedPartners:
         ResoluteSlash = [13, 1]
@@ -662,6 +763,10 @@ class Animations:
         Ult_Melee3 = [13, 32]
         Ult_Melee4 = [13, 33]
         Ultimate2 = [13, 34]
+        SeveringPathSwordAir = [13, 35]
+        LaunchGround = [13, 36]
+        LaunchGroundMelee = [13, 37]
+        RunPierce = [13, 38]
 
     class AspiringMangaka:
         Despair = [14, 1]
@@ -689,7 +794,7 @@ class Animations:
         UltraCannon = [15, 6]
         User = [15, 7]
         Grab = [15, 8]
-        Kick = [15, 9]
+        PuppetBarrageKick = [15, 9]
         FunnyFall = [15, 10]
         SmoothLanding1 = [15, 11]
         SmoothLanding2 = [15, 12]
@@ -828,6 +933,10 @@ class Animations:
         Up = [20, 16]
         Down = [20, 17]
         Chase = [20, 18]
+        ImpetusNew = [20, 19]
+        Murmurate = [20, 20]
+        Teleport = [20, 21]
+        Ultimate = [20, 22]
 
     class DisasterPlants:
         BudShot = [21, 1]
@@ -840,6 +949,15 @@ class Animations:
         Melee3 = [21, 8]
         Melee4 = [21, 9]
         Chase = [21, 10]
+        Ult_Melee1 = [21, 11]
+        Ult_Melee2 = [21, 12]
+        Ult_Melee3 = [21, 13]
+        Ult_Melee4 = [21, 14]
+        Empower = [21, 15]
+        Ultimate = [21, 16]
+        Domain = [21, 17]
+        CursedBuds = [21, 18]
+        Beam = [21, 19]
 
     class TrueCannon:
         Appetizer = [22, 1]
@@ -879,8 +997,46 @@ class Animations:
         Parthenogenesis = [23, 16]
         Eat = [23, 17]
         EatVictim = [23, 18]
+        Down = [23, 19]
 
+    class Register:
+        GushingWound = [24, 1]
+        Homerun = [24, 2]
+        Littering = [24, 3]
+        Coupon = [24, 4]
+        PianoDrop = [24, 5]
+        GarageSale = [24, 6]
+        BluntTrauma = [24, 7]
+        BluntTraumaHit = [24, 8]
+        Discard = [24, 9]
+        Melee1 = [24, 10]
+        Melee2 = [24, 11]
+        Melee3 = [24, 12]
+        Melee4 = [24, 13]
+        DroneStrikeStart = [24, 14]
+        PoleVault = [24, 15]
+        Fleche = [24, 16]
+        SpeedCrash = [24, 17]
+        SpeedCrashHit = [24, 18]
+
+    class SkyAssassin:
+        Melee1 = [25, 1]
+        Melee2 = [25, 2]
+        Melee3 = [25, 3]
+        Melee4 = [25, 4]
+        BlindRage = [25, 5]
+        BlindRageHit = [25, 6]
+        ThinIceBreaker = [25, 7]
+        ThinIceBreaker2 = [25, 8]
+        SkyDistortion = [25, 9]
+        Ultimate = [25, 10]
+        Chase = [25, 11]
+
+    # Legacy numeric emote indices from before Register took index 24.
+    # WARNING: [24, 1..18] now collide with Animations.Register.
+    # In current JJS, pass emote names as strings instead (e.g. nodes.ANIMATION("Legend")).
     class Emotes:
+        """Legacy numeric emote indices (deprecated: collides with Register at [24, 1..18]; pass emote name strings to ANIMATION instead)."""
         Sasage = [24, 1]
         Objection = [24, 2]
         Guy = [24, 3]

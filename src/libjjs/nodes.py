@@ -6,10 +6,27 @@ from .types import (
     EasingDirections,
     EasingStyles,
     Effects,
+    FlipbookModes,
+    NPCActions,
+    NPCPlaystyles,
+    ParticleDirections,
+    ParticleOrientations,
+    ParticleShapeInOuts,
+    ParticleShapes,
     Skills,
     Specials,
     States,
 )
+
+
+# arguments that default to None don't have a known ingame default, so they're omitted from the
+# node when unset (= ingame default) instead of guessing a default that would get stripped on export
+def _omit_unset(node: dict) -> dict:
+    return {k: v for k, v in node.items() if v is not None}
+
+
+def _vector(value: list[float] | tuple[float, ...]) -> str:
+    return ", ".join(map(str, value))
 
 
 def WAIT(TIME: float = 1):
@@ -70,13 +87,12 @@ def SPECIAL(
     }
 
 
-# ANIM_USE seems to be in [character#, anim#] format, so this is gojo's hollowpurple
-# hollow purple is the default cuz its [1,1] i guess
-# use types.Animations tho pls
+# ANIM_USE is [character#, anim#] (with [1, 1] = Hollow Purple as the in-game default)
+# or an emote name string. Use types.Animations for character animations.
 def ANIMATION(
-    animation: list[float] = [1, 1],
+    animation: list[float] | str = [1, 1],
     start: float = 0,
-    end: float = 10,  # non-default, but whatever (ingame default changes per animation)
+    end: float = 15,
     looped: bool = False,
     speed: float = 1,
     fade_in: float = 0.1,
@@ -85,7 +101,7 @@ def ANIMATION(
 ):
     """Play an animation.
 
-    :param animation: The animation to play, use types.Animations for definitions. [no in-game documentation]
+    :param animation: The animation to play. Use types.Animations for character animations, or an emote name string (e.g. "Legend"); note that types.Animations.Emotes uses legacy numeric indices that now collide with Register. [no in-game documentation]
     :param start: The start time of the animation. [no in-game documentation]
     :param end: The end time of the animation. [no in-game documentation]
     :param looped: Loop the animation as long as the skill is active.
@@ -109,7 +125,7 @@ def ANIMATION(
 def SOUND(
     id: int = 12222253,
     speed: float = 1,
-    volume: float = 1,  # non-default, but whatever (ingame default is 0.5)
+    volume: float = 0.5,
     start: float = 0,
     end: float = 500,
     fade_in: float = 0,
@@ -117,6 +133,8 @@ def SOUND(
     cancel: bool = False,
     global_: bool = False,
     projectile_tag: str = "nil",
+    last_hit: float = -1,
+    client_sided: bool = False,
 ):
     """Play a sound effect.
 
@@ -130,6 +148,8 @@ def SOUND(
     :param cancel: Cancels all currently playing Sound NODEs.
     :param global_: Disables 3D falloff, playing the sound at the same volume for everyone.
     :param projectile_tag: The name of a projectile's tag. If matched with an existing projectile, the sound follows the projectile.
+    :param last_hit: Activates this NODE on a target hit in the last (value) seconds.
+    :param client_sided: Runs the sound only for the target's client.
     """
     return {
         "K_NAME": "SFX",
@@ -143,6 +163,8 @@ def SOUND(
         "GLOBAL": global_,
         "PROJECTILE TAG": projectile_tag,
         "CANCEL": cancel,
+        "LAST HIT": last_hit,
+        "CLIENT SIDED": client_sided,
     }
 
 
@@ -200,7 +222,7 @@ def HITBOX(
     size: list[float] = [6, 6, 6],
     stun: float = 1,
     stun_anim: bool = False,
-    ignore_wakeup: bool = False,
+    ignore_wakeup: bool = True,
     damage: float = 1,
     debree: int = 0,
     attack_type: AttackType = "Melee",
@@ -216,13 +238,14 @@ def HITBOX(
     branch_target: str = "nil",
     branch_finisher: str = "nil",
     projectile_tag: str = "nil",
+    link_user: float = 0,
 ):
     """Create a hitbox.
 
     :param position: The hitbox's position, the origin being the player's center. (X, Y, Z)
     :param rotation: The hitbox's rotation, relative to the player's orientation. (X, Y, Z)
     :param size: The size of the hitbox. (X, Y, Z)
-    :param stun: How long the stun on hit should last for, in seconds.
+    :param stun: How long the stun on hit should last for, in seconds. (-1 for no stun but still mark as LAST HIT)
     :param stun_anim: Plays a generic stun animation on the hit target.
     :param ignore_wakeup: Ignore the wakeup stun immunity (disable for accurate M1s).
     :param damage: How much damage should be dealt on hit.
@@ -235,17 +258,18 @@ def HITBOX(
     :param can_kill: The hitbox can kill the hit target(s). If disabled, the target(s) cannot receive more damage than their current health.
     :param hit_ragdoll: The hitbox can hit ragdolls.
     :param hit_user: The hitbox can hit the user of the skill.
-    :param single_target: The hitbox can only kill one target.
+    :param single_target: The hitbox can only hit one target.
     :param branch: Proceed to a BRANCH on hit.
     :param branch_target: Force the hit target(s) to proceed to a BRANCH.
     :param branch_finisher: Proceed to a BRANCH if the hit was fatal.
     :param projectile_tag: The name of a projectile's tag. If matched with an existing projectile, the hitbox's origin is set to the projectile's position.
+    :param link_user: Duration (in seconds) that hitting this hitbox transfers the attack to the skill user. 0 disables it.
     """
     return {
         "K_NAME": "HITBOX",
-        "POSITION": str(position).replace("[", "").replace("]", ""),
-        "ROTATION": str(rotation).replace("[", "").replace("]", ""),
-        "SIZE": str(size).replace("[", "").replace("]", ""),
+        "POSITION": _vector(position),
+        "ROTATION": _vector(rotation),
+        "SIZE": _vector(size),
         "STUN": stun,
         "STUN ANIM": stun_anim,
         "DAMAGE": damage,
@@ -264,6 +288,7 @@ def HITBOX(
         "BRANCH FINISHER": branch_finisher,
         "PROJECTILE TAG": projectile_tag,
         "IGNORE WAKEUP": ignore_wakeup,
+        "LINK USER": link_user,
     }
 
 
@@ -311,6 +336,9 @@ def VISUAL(
     can_collide: bool = False,
     easing_style: EasingStyles = "Linear",
     easing_direction: EasingDirections = "In",
+    size_2: list[float] = [-1, -1, -1],
+    alt_size_2: list[float] = [-1, -1, -1],
+    client_sided: bool = False,
 ):
     """Play a visual effect.
 
@@ -338,18 +366,21 @@ def VISUAL(
     :param can_collide: Enables collision on the effect, making it tangible.
     :param easing_style: The easing style of the effect. [no in-game documentation]
     :param easing_direction: The easing direction of the effect. [no in-game documentation]
+    :param size_2: Uniform sizing, only works for mesh and part related effects. Change to a positive vector to utilize. (X, Y, Z)
+    :param alt_size_2: Uniform sizing to fade into, only works for mesh and part related effects. Change to a positive vector to utilize. (X, Y, Z)
+    :param client_sided: Runs the effect only for the target's client.
     """
     return {
         "K_NAME": "VISUAL",
         "EFFECT": effect,
         "TIME": time,
-        "POSITION": str(position).replace("[", "").replace("]", ""),
-        "ROTATION": str(rotation).replace("[", "").replace("]", ""),
+        "POSITION": _vector(position),
+        "ROTATION": _vector(rotation),
         "SIZE": size,
         "COLOR": color,
         "OPACITY": opacity,
-        "ALT POSITION": str(alt_position).replace("[", "").replace("]", ""),
-        "ALT ROTATION": str(alt_rotation).replace("[", "").replace("]", ""),
+        "ALT POSITION": _vector(alt_position),
+        "ALT ROTATION": _vector(alt_rotation),
         "ALT SIZE": (
             alt_size if alt_size is not None else size
         ),  # set alt_size to size if not provided
@@ -371,6 +402,9 @@ def VISUAL(
         "CANCEL ON INTERRUPT": cancel_on_interrupt,
         "CAN COLLIDE": can_collide,
         "LAST HIT": last_hit,
+        "SIZE 2": _vector(size_2),
+        "ALT SIZE 2": _vector(alt_size_2),
+        "CLIENT SIDED": client_sided,
     }
 
 
@@ -430,6 +464,9 @@ def PROJECTILE(
     filter_interval: int = 1,
     reflect_count: int = 0,
     cache: bool = True,
+    cancel_projectile: bool = False,
+    id_check: bool = True,
+    spawn_at_projectile_tag: str = "nil",
 ):
     """Create a projectile.
 
@@ -439,7 +476,7 @@ def PROJECTILE(
     :param size: The size of the projectile. (X, Y, Z)
     :param speed: How fast the projectile should travel, in studs per second.
     :param time: How long the projectile should be active for. [no in-game documentation]
-    :param stun: How long the stun on hit should last for, in seconds.
+    :param stun: How long the stun on hit should last for, in seconds. (-1 for no stun but still mark as LAST HIT)
     :param stun_anim: Plays a generic stun animation on the hit target.
     :param ignore_wakeup: Ignore the wakeup stun immunity (disable for accurate M1s).
     :param damage: How much damage should be dealt on hit.
@@ -460,15 +497,18 @@ def PROJECTILE(
     :param filter_interval: The projectile, upon hitting a target, waits (value) seconds before it can hit the same target.
     :param reflect_count: How many times the projectile can bounce off the environment before despawning.
     :param cache: Stores projectile in the cache on hit, making PROJECTILE tag usable even after it's gone.
+    :param cancel_projectile: Removes all projectiles with same PROJECTILE TAG, if CACHE is enabled it won't remove the cached projectile.
+    :param id_check: Makes the projectile tag only work in this move, if disabled all projectiles spawned with same tag will be seen.
+    :param spawn_at_projectile_tag: Spawns the projectile relative to an already existing projectile with this tag.
     """
     return {
         "K_NAME": "PROJECTILE",
         "DAMAGE": damage,
         "STUN": stun,
         "SPEED": speed,
-        "SIZE": str(size).replace("[", "").replace("]", ""),
-        "POSITION": str(position).replace("[", "").replace("]", ""),
-        "ROTATION": str(rotation).replace("[", "").replace("]", ""),
+        "SIZE": _vector(size),
+        "POSITION": _vector(position),
+        "ROTATION": _vector(rotation),
         "ATTACK TYPE": attack_type,
         "PROJECTILE TAG": projectile_tag,
         "REFLECT COUNT": reflect_count,
@@ -490,6 +530,9 @@ def PROJECTILE(
         "CANCEL ENEMY": cancel_enemy,
         "CACHE": cache,
         "CLEAR KNOCKBACK": clear_knockback,
+        "CANCEL PROJECTILE": cancel_projectile,
+        "ID CHECK": id_check,
+        "SPAWN AT PROJECTILE TAG": spawn_at_projectile_tag,
     }
 
 
@@ -501,16 +544,20 @@ def COUNTER(
     branch: str = "nil",
     branch_target: str = "nil",
     remove_on_hit: bool = True,
+    reflect: bool = False,
+    continue_: bool = False,
 ):
     """Start a counter.
 
     :param attack_type: The attack types to counter. [no in-game documentation]
     :param time: How long the counter is active for, in seconds.
-    :param stun: How long the counter should stun the countered target for, in seconds.
+    :param stun: How long the counter should stun the countered target for, in seconds. (-1 for no stun but still mark as LAST HIT)
     :param cancel_enemy: Cancels the countered target.
     :param branch: Proceed to a BRANCH upon successfully countering a target.
     :param branch_target: Force the countered target to proceed to a BRANCH.
     :param remove_on_hit: The counter gets removed upon activating.
+    :param reflect: Redirects all near projectiles.
+    :param continue_: Removes the immunity for counters, meaning you will take damage when hit but the counter will still activate.
     """
     return {
         "K_NAME": "COUNTER",
@@ -521,6 +568,8 @@ def COUNTER(
         "BRANCH TARGET": branch_target,
         "CANCEL ENEMY": cancel_enemy,
         "REMOVE ON HIT": remove_on_hit,
+        "REFLECT": reflect,
+        "CONTINUE": continue_,
     }
 
 
@@ -560,24 +609,26 @@ def TAG(
 
 def STATE(
     state: States = "Stun",
-    value: float = 1,
+    value: float | str = 1,
     time: float | Literal["inf"] = 1,
     cancel_on_end: bool = False,
     disable_burst: bool = False,
     last_hit: float = -1,
     check: bool = False,
     branch: str = "nil",
+    state_tag: str = "nil",
 ):
     """Check or set a character state.
 
     :param state: The state to check or set. [no in-game documentation]
-    :param value: Used for SpeedMultiplier, JumpMultiplier, and Scale.
+    :param value: Used for Scale and the Multiplier states. For Character, the name of the character to check for (e.g. "Vessel").
     :param time: How long the State should be active for.
     :param cancel_on_end: The state gets cancelled when the skill ends.
     :param disable_burst: Burst is disabled while the State is active.
     :param last_hit: Activates this NODE on a target hit in the last X seconds.
     :param check: Checks if LAST HIT has that state
     :param branch: Only applicable if Check is true. The BRANCH that shall be proceeded to if Check successfully completes the state check, then proceed to BRANCH.
+    :param state_tag: The name of the tag. Used by other STATE nodes to Cancel the state, if the selected State is "Cancel".
     """
     return {
         "K_NAME": "STATE",
@@ -589,6 +640,7 @@ def STATE(
         "LAST HIT": last_hit,
         "BRANCH": branch,
         "CHECK": check,
+        "STATE TAG": state_tag,
     }
 
 
@@ -598,6 +650,7 @@ def TELEPORT(
     last_hit: float = -1,
     projectile_tag: str = "nil",
     relative_from_branch: bool = False,
+    ignore_walls: bool = True,
 ):
     """Teleport to an offset.
 
@@ -606,14 +659,16 @@ def TELEPORT(
     :param last_hit: Applies POSITION and ROTATION of the LAST HIT target
     :param projectile_tag: Prioritizes the projectile with this tag instead of the LAST HIT target.
     :param relative_from_branch: Prioritizes the origin of branch instead of the LAST HIT target
+    :param ignore_walls: Teleport ignores any obstacles on its way.
     """
     return {
         "K_NAME": "TELEPORT",
-        "POSITION": str(position).replace("[", "").replace("]", ""),
-        "ROTATION": str(rotation).replace("[", "").replace("]", ""),
+        "POSITION": _vector(position),
+        "ROTATION": _vector(rotation),
         "PROJECTILE TAG": projectile_tag,
         "LAST HIT": last_hit,
         "RELATIVE FROM BRANCH": relative_from_branch,
+        "IGNORE WALLS": ignore_walls,
     }
 
 
@@ -625,12 +680,20 @@ def ADD_AWAKENING(amount: float = 5):
     return {"K_NAME": "ULTGIB", "AMOUNT": amount}
 
 
-def ADD_HEALTH(amount: float = 5):
+def ADD_HEALTH(
+    amount: float = 5,
+    can_kill: bool = False,
+):
     """Add to your health bar.
 
     :param amount: The amount to add to your health bar. [no in-game documentation]
+    :param can_kill: Allows a negative amount to kill.
     """
-    return {"K_NAME": "HPGIB", "AMOUNT": amount}
+    return {
+        "K_NAME": "HPGIB",
+        "AMOUNT": amount,
+        "CAN KILL": can_kill,
+    }
 
 
 def ADD_EVASION(amount: float = 5):
@@ -684,4 +747,210 @@ def LOOP(loop_back: int = 1, loop_amount: int = 3, hold: bool = False):
         "HOLD": hold,
         "LOOP AMOUNT": loop_amount,
         "K_NAME": "LOOP",
+    }
+
+
+def LOOK(
+    time: float | Literal["inf"] = 1,
+    smoothness: float | Literal["inf"] = 40,
+    horizontal_only: bool = False,
+    last_hit: float = -1,
+    relative_from_branch: bool = False,
+    projectile_tag: str = "nil",
+    camera_direction: bool = False,
+    grounded: bool = False,
+):
+    """Turn the character to look in a direction.
+
+    :param time: How long it should be active for.
+    :param smoothness: How fast should the constraint snap. (10 <-> 200)
+    :param horizontal_only: Restricts turning to the horizontal plane (ignores vertical aim).
+    :param last_hit: Target to look at, -1 to look at the cursor.
+    :param relative_from_branch: Prioritizes the origin of branch instead of the LAST HIT target.
+    :param projectile_tag: Prioritizes the projectile with this tag instead of the LAST HIT target.
+    :param camera_direction: Looks at the camera's direction instead of the LAST HIT target.
+    :param grounded: Vertical direction affects character's vertical position.
+    """
+    return {
+        "K_NAME": "LOOK",
+        "TIME": time,
+        "SMOOTHNESS": smoothness,
+        "HORIZONTAL ONLY": horizontal_only,
+        "LAST HIT": last_hit,
+        "RELATIVE FROM BRANCH": relative_from_branch,
+        "PROJECTILE TAG": projectile_tag,
+        "CAMERA DIRECTION": camera_direction,
+        "GROUNDED": grounded,
+    }
+
+
+def SET_MELEE(combo: int = 0, offset: float = 0, last_hit: float = -1):
+    """Set the current M1 in the melee combo.
+
+    :param combo: What part of the melee combo you are set to. Set this to -1 to keep last used melee combo.
+    :param offset: How long before the melee resets back to 0.
+    :param last_hit: Activates this NODE on a target hit in the last (value) seconds.
+    """
+    return {
+        "K_NAME": "SETMELEE",
+        "COMBO": combo,
+        "OFFSET": offset,
+        "LAST HIT": last_hit,
+    }
+
+
+def NPC_COMMAND(
+    npc_id: str | None = None,
+    action: NPCActions | None = None,
+    key: int | None = None,
+    last_hit: float | None = None,
+):
+    """Command an NPC spawned by an NPC node. Arguments left as None use the in-game default.
+
+    :param npc_id: The ID of the NPC to command, as set in the NPC node.
+    :param action: The action the NPC should perform.
+    :param key: The key of the skill to use. Only applicable if the action is "Use Skill".
+    :param last_hit: Used for target selection, presumably a target hit in the last (value) seconds. [no in-game documentation]
+    """
+    return _omit_unset(
+        {
+            "K_NAME": "NPCCMD",
+            "NPC ID": npc_id,
+            "NPC ACTION": action,
+            "KEY": key,
+            "LAST HIT": last_hit,
+        }
+    )
+
+
+def NPC(ai: NPCPlaystyles | None = None, npc_id: str | None = None):
+    """Spawn an NPC. Arguments left as None use the in-game default.
+
+    :param ai: The NPC's playstyle. The string "None" disables the AI, leaving the NPC to be controlled by NPC_COMMAND nodes.
+    :param npc_id: The ID of the NPC. Used by NPC_COMMAND nodes to command it.
+    """
+    return _omit_unset({"K_NAME": "NPC", "AI": ai, "NPC ID": npc_id})
+
+
+def PARTICLE_EMITTER(
+    projectile_tag: str = "nil",
+    last_hit: float = -1,
+    part_size: list[float] = [0, 0, 0],
+    texture: int = 0,
+    emit_count: int = 10,
+    rate: float = 0,
+    duration: float | Literal["inf"] = 0,
+    color: str = "255,255,255 0,0,0",
+    size: list[float] = [1, 0],
+    brightness: float = 1,
+    transparency: list[float] = [0, 1],
+    squash: list[float] = [0, 0],
+    lifetime: list[float] = [0.5, 1],
+    speed: list[float] = [5, 5],
+    rotation: list[float] = [0, 0],
+    rot_speed: list[float] = [0, 0],
+    acceleration: list[float] = [0, 0, 0],
+    drag: float = 0,
+    light_emission: float = 0,
+    light_influence: float = 1,
+    zoffset: float = 0,
+    spread_angle: list[float] = [0, 0, 0],
+    position: list[float] = [0, 0, 0],
+    lock_to_part: bool = False,
+    limb: BodyParts = "HumanoidRootPart",
+    orientation_type: ParticleOrientations = "FacingCamera",
+    emission_direction: ParticleDirections = "Top",
+    flipbook_size: list[float] = [0, 0],
+    flipbook_mode: FlipbookModes = "OneShot",
+    flipbook_framerate: list[float] = [10, 10],
+    shape: ParticleShapes = "Box",
+    shape_inout: ParticleShapeInOuts = "Outward",
+    shape_partial: float = 0,
+    run_on_server: bool = False,
+    client_sided: bool = False,
+    cancel_tag: str = "nil",
+    cancel: bool = False,
+    cancel_on_interrupt: bool = False,
+):
+    """Emit particles.
+
+    :param projectile_tag: The name of a projectile's tag. If matched with an existing projectile, the effect's origin (i.e. "Limb") is set to the projectile's position.
+    :param last_hit: Activates this NODE on a target hit in the last (value) seconds.
+    :param part_size: Keep at 0, 0, 0 to use attachments, otherwise makes a part with that size and spawns particles inside of it. (X, Y, Z)
+    :param texture: The effect's texture. Determined by an AssetID.
+    :param emit_count: Amount of particles to spawn at once. (DURATION MUST BE SET TO 0)
+    :param rate: Particles per second. Only active if DURATION is > 0.
+    :param duration: Seconds the emitter stays enabled. 0 = EMIT COUNT.
+    :param color: ColorSequence, colors separated by spaces. (r,g,b r,g,b r,g,b)
+    :param size: NumberSequence, values separated by commas (size1, size2, size3...)
+    :param brightness: Particle brightness.
+    :param transparency: NumberSequence, same as SIZE.
+    :param squash: NumberSequence, same as SIZE.
+    :param lifetime: Particle lifetime in seconds. (min, max)
+    :param speed: Particle speed. (min, max)
+    :param rotation: Starting rotation of texture (min, max).
+    :param rot_speed: Rotation speed (min, max).
+    :param acceleration: Acceleration of particle in world space. (X, Y, Z)
+    :param drag: Particle slowdown over time.
+    :param light_emission: How much the particle glows (0-1).
+    :param light_influence: How much lighting affects the particle (0-1).
+    :param zoffset: Depth offset from the camera.
+    :param spread_angle: Particle direction spread (X, Y, Z).
+    :param position: The effect's offset from the selected Limb. (X, Y, Z)
+    :param lock_to_part: Particles move with the selected limb instead of staying in same place.
+    :param limb: The body part to emit particles from. [no in-game documentation]
+    :param orientation_type: How the particles are oriented. [no in-game documentation]
+    :param emission_direction: The direction the particles are emitted in. [no in-game documentation]
+    :param flipbook_size: Layout/size of the flipbook grid (0, 0 to disable).
+    :param flipbook_mode: How the flipbook is played. [no in-game documentation]
+    :param flipbook_framerate: Framerate of the flipbook, only applicable if FLIPBOOK MODE is set to Loop.
+    :param shape: The shape of the emitter. [no in-game documentation]
+    :param shape_inout: Whether particles are emitted outward, inward, or both. [no in-game documentation]
+    :param shape_partial: How much of the shape emits particles. [no in-game documentation]
+    :param run_on_server: Runs the effect on server and for newly joined players as well (use for permanent auras, might cause performance issues on overuse).
+    :param client_sided: Runs the effect only for the target's client. (does not work with RUN ON SERVER)
+    :param cancel_tag: The name of the tag. Used by other PARTICLE_EMITTER nodes to cancel the emitter. [no in-game documentation]
+    :param cancel: Cancel all emitters with same tag.
+    :param cancel_on_interrupt: Cancel all emitters with same tag on interruption.
+    """
+    return {
+        "K_NAME": "PARTICLE",
+        "PROJECTILE TAG": projectile_tag,
+        "LAST HIT": last_hit,
+        "PART SIZE": _vector(part_size),
+        "TEXTURE": texture,
+        "EMIT COUNT": emit_count,
+        "RATE": rate,
+        "DURATION": duration,
+        "COLOR": color,
+        "SIZE": _vector(size),
+        "BRIGHTNESS": brightness,
+        "TRANSPARENCY": _vector(transparency),
+        "SQUASH": _vector(squash),
+        "LIFETIME": _vector(lifetime),
+        "SPEED": _vector(speed),
+        "ROTATION": _vector(rotation),
+        "ROT SPEED": _vector(rot_speed),
+        "ACCELERATION": _vector(acceleration),
+        "DRAG": drag,
+        "LIGHT EMISSION": light_emission,
+        "LIGHT INFLUENCE": light_influence,
+        "ZOFFSET": zoffset,
+        "SPREAD ANGLE": _vector(spread_angle),
+        "POSITION": _vector(position),
+        "LOCK TO PART": lock_to_part,
+        "BODY PART": limb,
+        "ORIENTATION TYPE": orientation_type,
+        "EMISSION DIRECTION": emission_direction,
+        "FLIPBOOK SIZE": _vector(flipbook_size),
+        "FLIPBOOK MODE": flipbook_mode,
+        "FLIPBOOK FRAMERATE": _vector(flipbook_framerate),
+        "SHAPE": shape,
+        "SHAPE INOUT": shape_inout,
+        "SHAPE PARTIAL": shape_partial,
+        "RUN ON SERVER": run_on_server,
+        "CLIENT SIDED": client_sided,
+        "CANCEL TAG": cancel_tag,
+        "CANCEL": cancel,
+        "CANCEL ON INTERRUPT": cancel_on_interrupt,
     }
