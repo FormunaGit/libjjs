@@ -4,7 +4,7 @@ _NODE_BUILDERS: dict[str, str] = {
     "WAIT": "WAIT",
     "SKILL": "SKILL",
     "SPECIAL": "SPECIAL",
-    "ANIMATION": "ANIMATION",
+    "ANIM": "ANIMATION",
     "SFX": "SOUND",
     "VELO": "VELOCITY",
     "CONNECT": "CONNECT",

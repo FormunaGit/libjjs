@@ -65,7 +65,7 @@ Specials = Literal[
     "Domain Amplification",
     "No Escape",
     # star rage
-    "Mass BuildUp",
+    "Mass Buildup",
     # heian
     "Incantation",
     # cursed partners
@@ -1359,23 +1359,23 @@ class Animations:
             Up = (26, 5)
             Chase = (26, 6)
             # SSK stuff moved here
-            Debilitate = (26, 24)
-            DebilitateVictim = (26, 25)
-            Flourish = (26, 26)
-            FlourishVictim = (26, 27)
-            FlourishWrath = (26, 28)
-            Greed = (26, 29)
-            Pride = (26, 30)
-            PrideVictim = (26, 31)
-            WrathVictimL1 = (26, 32)
-            WrathVictimL2 = (26, 33)
-            WrathVictimLast = (26, 34)
-            WrathVictimR1 = (26, 35)
-            WrathVictimR2 = (26, 36)
-            WrathVictimSlash = (26, 37)
+            Debilitate = (26, 29)
+            DebilitateVictim = (26, 30)
+            Flourish = (26, 31)
+            FlourishVictim = (26, 32)
+            FlourishWrath = (26, 33)
+            Greed = (26, 34)
+            Pride = (26, 35)
+            PrideVictim = (26, 36)
+            WrathVictimL1 = (26, 37)
+            WrathVictimL2 = (26, 38)
+            WrathVictimLast = (26, 39)
+            WrathVictimR1 = (26, 40)
+            WrathVictimR2 = (26, 41)
+            WrathVictimSlash = (26, 42)
             # SSK stuff moved here
-            Crosscut = (26, 54)
-            GreedVictim = (26, 55)
+            Crosscut = (26, 59)
+            GreedVictim = (26, 60)
 
         class ISOH:
             Melee1 = (26, 7)
@@ -1386,17 +1386,17 @@ class Animations:
             Up = (26, 12)
             Chase = (26, 13)
             # ISOH stuff moved here
-            Rupture = (26, 21)
-            RuptureHit = (26, 22)
-            Transcend = (26, 23)
+            Rupture = (26, 26)
+            RuptureHit = (26, 27)
+            Transcend = (26, 28)
             # ISOH stuff moved here
-            AirSpecial = (26, 47)
-            Assasination = (26, 48)
-            AssasinationHit = (26, 49)
-            AssasinationPunchHit = (26, 50)
-            AssasinationBackHit = (26, 51)
-            Nirvana = (26, 52)
-            Samsara = (26, 53)
+            AirSpecial = (26, 52)
+            Assasination = (26, 53)
+            AssasinationHit = (26, 54)
+            AssasinationPunchHit = (26, 55)
+            AssasinationBackHit = (26, 56)
+            Nirvana = (26, 57)
+            Samsara = (26, 58)
 
         class COATM:
             Melee1 = (26, 14)
@@ -1406,30 +1406,30 @@ class Animations:
             Down = (26, 18)
             Up = (26, 19)
             Chase = (26, 20)
-            Lasso = (26, 20)
-            LassoBroken = (26, 20)
-            Whiplash = (26, 20)
-            WhiplashSpin = (26, 20)
-            WhiplashVariant = (26, 20)
+            Lasso = (26, 21)
+            LassoBroken = (26, 22)
+            Whiplash = (26, 23)
+            WhiplashSpin = (26, 24)
+            WhiplashVariant = (26, 25)
             # COATM stuff moved here
-            Arrogance = (26, 45)
-            NimbleStrike = (26, 46)
+            Arrogance = (26, 50)
+            NimbleStrike = (26, 51)
 
         # ISOH stuff moved up
         # SSK stuff moved up
 
         class Stance:
-            COATMIdle = (26, 38)
-            COATMEquip = (26, 39)
-            COATMUnequip = (26, 40)
-            ISOHEquip = (26, 41)
-            ISOHUnequip = (26, 42)
-            SSKEquip = (26, 43)
-            SSKUnequip = (26, 44)
+            COATMIdle = (26, 43)
+            COATMEquip = (26, 44)
+            COATMUnequip = (26, 45)
+            ISOHEquip = (26, 46)
+            ISOHUnequip = (26, 47)
+            SSKEquip = (26, 48)
+            SSKUnequip = (26, 49)
 
-            COATMAerial = (26, 56)
-            ISOHAerial = (26, 57)
-            SSKAerial = (26, 58)
+            COATMAerial = (26, 61)
+            ISOHAerial = (26, 62)
+            SSKAerial = (26, 63)
 
         # COATM stuff moved up
         # ISOH stuff moved up

@@ -1,28 +1,59 @@
-name: Publish to PyPI
+name: Release and Publish to PyPI
 
 on:
-  release:
-    types: [published]
+  push:
+    branches: [main]
 
 jobs:
   pypi-publish:
-    name: Build and publish to PyPI
+    name: Check version, release and publish to PyPI
     runs-on: ubuntu-latest
 
     permissions:
+      contents: write
       id-token: write
 
     steps:
     - name: checkout source code
       uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+
+    - name: read version from pyproject.toml
+      id: version
+      run: |
+        version=$(python3 -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])")
+        echo "version=$version" >> "$GITHUB_OUTPUT"
+        echo "tag=v$version" >> "$GITHUB_OUTPUT"
+
+    - name: check if version was bumped
+      id: bumped
+      run: |
+        if git rev-parse -q --verify "refs/tags/${{ steps.version.outputs.tag }}" >/dev/null; then
+          echo "bumped=false" >> "$GITHUB_OUTPUT"
+          echo "tag ${{ steps.version.outputs.tag }} already exists, skipping"
+        else
+          echo "bumped=true" >> "$GITHUB_OUTPUT"
+          echo "creating tag ${{ steps.version.outputs.tag }}"
+        fi
 
     - name: install uv
+      if: steps.bumped.outputs.bumped == 'true'
       uses: astral-sh/setup-uv@v6
       with:
-        python-version: '3.14'
+        python-version: '3.14' # todo, maybe make a test to test for python 3.10 support?
 
     - name: build project
+      if: steps.bumped.outputs.bumped == 'true'
       run: uv build
 
+    - name: create tag and release
+      if: steps.bumped.outputs.bumped == 'true'
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        TAG: ${{ steps.version.outputs.tag }}
+      run: gh release create "$TAG" --title "$TAG" --generate-notes
+
     - name: send project
+      if: steps.bumped.outputs.bumped == 'true'
       uses: pypa/gh-action-pypi-publish@release/v1
