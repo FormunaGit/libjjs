@@ -1,3 +1,6 @@
+from libjjs.types import Number
+
+
 def IN_AIR(flip: bool = False) -> dict:
     """Check if the player is in the air.
 
@@ -6,20 +9,21 @@ def IN_AIR(flip: bool = False) -> dict:
     return {"K_NAME": "AIR", "FLIP": flip}
 
 
-def IS_JUMPING(flip: bool = False) -> dict:
-    """Check if the player is jumping.
-
-    :param flip: If false, the player must be jumping. If true, the player must not be jumping.
-    """
-    return {"K_NAME": "JUMP", "FLIP": flip}
-
-
-def HAS_TARGET(flip: bool = False) -> dict:
+def HAS_TARGET(
+    flip: bool = False, range: Number = 75, require_sight: bool = False
+) -> dict:
     """Check if the player is hovering their cursor over another player.
 
     :param flip: If false, the player must be hovering their cursor over another player. If true, the player must not be hovering their cursor over another player.
+    :param range: How close the target has to be to count as a target, in studs.
+    :param require_sight: Require line of sight with the target.
     """
-    return {"K_NAME": "AIM", "FLIP": flip}
+    return {
+        "K_NAME": "AIM",
+        "FLIP": flip,
+        "RANGE": range,
+        "REQUIRE SIGHT": require_sight,
+    }
 
 
 def IS_AWAKENED(flip: bool = False) -> dict:
@@ -30,7 +34,7 @@ def IS_AWAKENED(flip: bool = False) -> dict:
     return {"K_NAME": "ULT", "FLIP": flip}
 
 
-def HAS_AWK_BAR(amount: float = 2, flip: bool = False) -> dict:
+def HAS_AWK_BAR(amount: float = 5, flip: bool = False) -> dict:
     """Check how much of the awakening bar the player has.
 
     :param amount: The amount of the awakening bar to check.
@@ -39,15 +43,7 @@ def HAS_AWK_BAR(amount: float = 2, flip: bool = False) -> dict:
     return {"K_NAME": "BAR", "AMOUNT": amount, "FLIP": flip}
 
 
-def DURABILITY(durability: float = 1) -> dict:
-    """Check how much durability the current move has.
-
-    :param durability: The durability of the current move to check. (may be inacurate, please change if so)
-    """
-    return {"K_NAME": "DUR", "DURABILITY": durability}
-
-
-def HAS_HEALTH(amount: float = 1, flip: bool = False) -> dict:
+def HAS_HEALTH(amount: float = 10, flip: bool = False) -> dict:
     """Check how much health the player has. (may be inacurate, please change if so)
 
     :param amount: The amount of health to check.
@@ -56,12 +52,28 @@ def HAS_HEALTH(amount: float = 1, flip: bool = False) -> dict:
     return {"K_NAME": "HP", "AMOUNT": amount, "FLIP": flip}
 
 
+def DURABILITY(durability: float = 1) -> dict:
+    """???
+
+    :param durability: No idea what this means.
+    """
+    return {"K_NAME": "DUR", "DURABILITY": durability}
+
+
 def IS_IN_DOMAIN(flip: bool = False) -> dict:
     """Check if the player is in a domain.
 
     :param flip: If false, the player must be in a domain. If true, the player must not be in a domain.
     """
     return {"K_NAME": "DOMAIN", "FLIP": flip}
+
+
+def IS_JUMPING(flip: bool = False) -> dict:
+    """Check if the player is jumping.
+
+    :param flip: If false, the player must be jumping. If true, the player must not be jumping.
+    """
+    return {"K_NAME": "JUMP", "FLIP": flip}
 
 
 def IS_HOLDING(flip: bool = False) -> dict:

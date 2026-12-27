@@ -66,7 +66,7 @@ import libjjs
 character = libjjs.Character()
 ```
 
-From here, you can create skills using `character.create.skill()`.
+From here, you can create skills using `character.create.skill()`, specials with `character.create.special()`, and the same for `melee()`, `chase()` and `awakening()`.
 
 ```python
 character.create.skill(

@@ -5,37 +5,14 @@ from typing import Literal
 import zstd
 
 from .defaults import CONDITIONS_DEFAULTS, NODE_DEFAULTS, PROPERTIES_DEFAULTS
-from .nodes import VISUAL
-from .types import BodyParts, GenericSkill
-from .utils import Properties
+from .types import GenericSkill
 
 
 class Character:
-    def __init__(self, hide_character_extras: bool = False):
-        """Initialize a Character instance.
-
-        :param hide_character_extras: Whether to hide character extras by default. (!! This also removes all player accessories like hair.)
-        """
+    def __init__(self):
+        """Initialize a Character instance."""
         self.raw: list[GenericSkill] = []
         self.create = self.CreateHelper(self)
-        if hide_character_extras:
-            self.create.skill(
-                "init__HideCharacterExtras",
-                [
-                    # hide everything
-                    VISUAL("Visibility", opacity=1, alt_opacity=1),
-                    # show limbs
-                    *[
-                        VISUAL("Visibility", opacity=0, alt_opacity=0, limb=limb)
-                        for limb in [
-                            p for p in BodyParts.__args__ if p != "HumanoidRootPart"
-                        ]
-                    ],
-                ],
-                properties=Properties(
-                    use_when_obtained=True, hide_in_awakening=True, hide_in_base=True
-                ),
-            )
 
     def create_raw_skill(self, skill_data: GenericSkill):
         """Add raw JSON to the character. Not recommended, just use libjjs.nodes...
@@ -120,6 +97,13 @@ class Character:
                 for branch_name, branch_data in branches.items():
                     branch_line = branch_data["nodes"]
                     branch_conds = branch_data.get("conditions")
+                    branch_props = branch_data.get("properties")
+                    clean_branch_props = {}
+                    if branch_props:
+                        for k, v in branch_props.items():
+                            if k in PROPERTIES_DEFAULTS and PROPERTIES_DEFAULTS[k] == v:
+                                continue
+                            clean_branch_props[k] = v
                     clean_branch_line = []
                     for node in branch_line:
                         k_name = node.get("K_NAME")
@@ -155,6 +139,7 @@ class Character:
 
                     clean_branches[branch_name] = {
                         "Line": clean_branch_line,
+                        "Prop": clean_branch_props,
                         "Req": clean_branch_conds,
                     }
 
@@ -162,40 +147,29 @@ class Character:
                 "Line": clean_line,
                 "Prop": clean_props,
                 "Req": clean_conds,
+                "Version": 2,
             }
             if clean_branches:
                 data["Branch"] = clean_branches
 
             return json.dumps(data, separators=(",", ":"))
 
-        def skill(
+        def _create(
             self,
+            kind: Literal["SKILL", "SPECIAL", "MELEE", "CHASE", "AWAKENING"],
             name: str,
             line: list[dict],
-            kind: Literal["SKILL", "SPECIAL", "MELEE", "CHASE", "AWAKENING"] = "SKILL",
             cooldown: float = 0,
             key: int | None = None,
             add: bool = False,
+            tooltip: str | None = None,
             duration: int | None = None,
             delay: int | None = None,
+            color: str | None = None,
             properties: dict | None = None,
             conditions: list[dict] | None = None,
             branches: dict[str, dict] | None = None,
         ):
-            """Create a skill for the character.
-
-            :param name: The name of the skill.
-            :param line: A list of skill nodes. Use `libjjs.nodes` to create these.
-            :param kind: The kind of skill. (SKILL, SPECIAL, MELEE, CHASE, or AWAKENING)
-            :param cooldown: The cooldown time of the skill in seconds.
-            :param key: The key of the skill. Leave empty to auto-assign.
-            :param add: No idea what this does. If you do know, please write documentation here.
-            :param duration: Awakening-exclusive, the awakening's duration in seconds.
-            :param delay: No idea what this does. If you do know, please write documentation here.
-            :param properties: The properties of the skill. Use `libjjs.Properties()` for these.
-            :param conditions: The conditions of the skill. Use `libjjs.conditions` for these.
-            :param branches: The branches of the skill. Use `libjjs.Branch()` to create these.
-            """
             data: dict[str, object] = {
                 "NAME": name,
                 "DATA": self._build_data(line, properties, conditions, branches),
@@ -216,6 +190,8 @@ class Character:
                 )
                 if add:
                     data["ADD"] = add
+                if tooltip:
+                    data["TOOL TIP"] = tooltip
             elif kind in ("SPECIAL", "CHASE"):
                 if cooldown is not None:
                     data["COOLDOWN"] = cooldown
@@ -224,4 +200,158 @@ class Character:
                     data["DURATION"] = duration
                 if delay is not None:
                     data["DELAY"] = delay
+                if color is not None:
+                    data["COLOR"] = color
             self.character.create_raw_skill(data)
+
+        def skill(
+            self,
+            name: str,
+            line: list[dict],
+            cooldown: float = 0,
+            key: int | None = None,
+            add: bool = False,
+            tooltip: str | None = None,
+            properties: dict | None = None,
+            conditions: list[dict] | None = None,
+            branches: dict[str, dict] | None = None,
+        ):
+            """Create a normal skill for the character.
+
+            :param name: The name of the skill.
+            :param line: A list of skill nodes. Use `libjjs.nodes` to create these.
+            :param cooldown: The cooldown time of the skill in seconds.
+            :param key: The key of the skill. Leave empty to auto-assign.
+            :param add: No idea what this does. If you do know, please write documentation here.
+            :param tooltip: The little text below the name of the skill.
+            :param properties: The properties of the skill. Use `libjjs.Properties()` for these.
+            :param conditions: The conditions of the skill. Use `libjjs.conditions` for these.
+            :param branches: The branches of the skill. Use `libjjs.Branch()` to create these.
+            """
+            self._create(
+                "SKILL",
+                name,
+                line,
+                cooldown=cooldown,
+                key=key,
+                add=add,
+                tooltip=tooltip,
+                properties=properties,
+                conditions=conditions,
+                branches=branches,
+            )
+
+        def special(
+            self,
+            name: str,
+            line: list[dict],
+            cooldown: float = 0,
+            properties: dict | None = None,
+            conditions: list[dict] | None = None,
+            branches: dict[str, dict] | None = None,
+        ):
+            """Create a special for the character.
+
+            :param name: The name of the special.
+            :param line: A list of skill nodes. Use `libjjs.nodes` to create these.
+            :param cooldown: The cooldown time of the special in seconds.
+            :param properties: The properties of the special. Use `libjjs.Properties()` for these.
+            :param conditions: The conditions of the special. Use `libjjs.conditions` for these.
+            :param branches: The branches of the special. Use `libjjs.Branch()` to create these.
+            """
+            self._create(
+                "SPECIAL",
+                name,
+                line,
+                cooldown=cooldown,
+                properties=properties,
+                conditions=conditions,
+                branches=branches,
+            )
+
+        def melee(
+            self,
+            name: str,
+            line: list[dict],
+            properties: dict | None = None,
+            conditions: list[dict] | None = None,
+            branches: dict[str, dict] | None = None,
+        ):
+            """Create a melee for the character.
+
+            :param name: The name of the melee.
+            :param line: A list of skill nodes. Use `libjjs.nodes` to create these.
+            :param properties: The properties of the melee. Use `libjjs.Properties()` for these.
+            :param conditions: The conditions of the melee. Use `libjjs.conditions` for these.
+            :param branches: The branches of the melee. Use `libjjs.Branch()` to create these.
+            """
+            self._create(
+                "MELEE",
+                name,
+                line,
+                properties=properties,
+                conditions=conditions,
+                branches=branches,
+            )
+
+        def chase(
+            self,
+            name: str,
+            line: list[dict],
+            cooldown: float = 0,
+            properties: dict | None = None,
+            conditions: list[dict] | None = None,
+            branches: dict[str, dict] | None = None,
+        ):
+            """Create a chase/dash for the character.
+
+            :param name: The name of the chase.
+            :param line: A list of skill nodes. Use `libjjs.nodes` to create these.
+            :param cooldown: The cooldown time of the chase in seconds.
+            :param properties: The properties of the chase. Use `libjjs.Properties()` for these.
+            :param conditions: The conditions of the chase. Use `libjjs.conditions` for these.
+            :param branches: The branches of the chase. Use `libjjs.Branch()` to create these.
+            """
+            self._create(
+                "CHASE",
+                name,
+                line,
+                cooldown=cooldown,
+                properties=properties,
+                conditions=conditions,
+                branches=branches,
+            )
+
+        def awakening(
+            self,
+            name: str,
+            line: list[dict],
+            duration: int | None = None,
+            delay: int | None = None,
+            color: str | None = None,
+            properties: dict | None = None,
+            conditions: list[dict] | None = None,
+            branches: dict[str, dict] | None = None,
+        ):
+            """Create an awakening for the character.
+
+            :param name: The name of the awakening.
+            :param line: A list of skill nodes. Use `libjjs.nodes` to create these.
+            :param duration: The awakening's duration in seconds.
+            :param delay: No idea what this does. If you do know, please write documentation here.
+            :param color: The awakening's color. (R, G, B)
+            :param properties: The properties of the awakening. Use `libjjs.Properties()` for these.
+            :param conditions: The conditions of the awakening. Use `libjjs.conditions` for these.
+            :param branches: The branches of the awakening. Use `libjjs.Branch()` to create these.
+            """
+            self._create(
+                "AWAKENING",
+                name,
+                line,
+                duration=duration,
+                delay=delay,
+                color=color,
+                properties=properties,
+                conditions=conditions,
+                branches=branches,
+            )

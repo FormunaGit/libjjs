@@ -1,13 +1,25 @@
 def Branch(
     nodes: list[dict],
     conditions: list[dict] | None = None,
+    properties: dict | None = None,
 ) -> dict:
     """Define a branch.
 
     :param nodes: The nodes in the branch.
     :param conditions: The conditions for the branch.
+    :param properties: The properties of the branch. Use `libjjs.Properties()` for these.
     """
-    return {"nodes": nodes, "conditions": conditions or []}
+    if properties:
+        return {
+            "nodes": nodes,
+            "conditions": conditions or [],
+            "properties": properties,
+        }
+    else:
+        return {
+            "nodes": nodes,
+            "conditions": conditions or [],
+        }  # for some reason jjs still tries to add cusotm properties, TODO: fix that
 
 
 def Properties(
@@ -24,6 +36,7 @@ def Properties(
     no_stun: bool = False,
     no_cancel: bool = False,
     variant_tag: str = "-",
+    run_in_parallel: bool = False,
 ) -> dict:
     """Define the properties of a skill.
 
@@ -40,6 +53,7 @@ def Properties(
     :param no_stun: Whether the skill allows using other skills while active.
     :param no_cancel: Whether the skill ignores cancelling due to taking damage.
     :param variant_tag: The variant tag of the skill.
+    :param run_in_parallel: Whether to run the branch without stopping the previous one. Has no effect if running on Default.
     """
     return {
         "DMG": damage_multiplier,
@@ -55,4 +69,5 @@ def Properties(
         "NOSTUN": no_stun,
         "NOCANCEL": no_cancel,
         "VAR": variant_tag,
+        "PARALLEL": run_in_parallel,
     }

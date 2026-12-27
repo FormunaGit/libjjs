@@ -1,11 +1,10 @@
 import libjjs
-import libjjs.conditions as conditions
-import libjjs.nodes as nodes
+from libjjs import conditions, nodes
 
-demo_character = libjjs.Character(True)
+demo_character = libjjs.Character()
 
 # Create a faster Todo special that only works when in the air
-demo_character.create.skill(
+demo_character.create.special(
     "Quick Swap",
     [
         nodes.SPECIAL(
@@ -14,7 +13,6 @@ demo_character.create.skill(
             enable_variants=False,
         )
     ],
-    kind="SPECIAL",
     cooldown=0,
     conditions=[conditions.IN_AIR()],
 )
@@ -27,7 +25,7 @@ demo_character.create.skill(
     "Lagspike",
     [
         # init
-        nodes.SET_COOLDOWN(-1, ghost_duration * repeat_count),
+        nodes.SET_COOLDOWN(-1, 3),
         nodes.STATE("SpeedMultiplier", 2, ghost_duration * repeat_count),
         nodes.VISUAL("Field of View", 160, time=2),
         nodes.VISUAL("Visibility", 0, opacity=1, alt_opacity=1),

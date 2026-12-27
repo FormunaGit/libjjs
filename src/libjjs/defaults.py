@@ -17,12 +17,17 @@ _NODE_BUILDERS: dict[str, str] = {
     "TAG": "TAG",
     "STATE": "STATE",
     "TELEPORT": "TELEPORT",
+    "PARTICLE": "PARTICLE_EMITTER",
+    "NPC": "NPC",
+    "NPCCMD": "NPC_COMMAND",
     "ULTGIB": "ADD_AWAKENING",
     "HPGIB": "ADD_HEALTH",
     "EVGIB": "ADD_EVASION",
     "HITCNCL": "HIT_CANCEL",
     "SETCD": "SET_COOLDOWN",
     "LOOP": "LOOP",
+    "LOOK": "LOOK",
+    "SETMELEE": "SET_MELEE",
 }
 
 NODE_DEFAULTS = {k: getattr(nodes, v)() for k, v in _NODE_BUILDERS.items()}
@@ -42,16 +47,17 @@ PROPERTIES_DEFAULTS = {
     "NOSTUN": False,
     "NOCANCEL": False,
     "VAR": "-",
+    "PARALLEL": False,
 }
 
 CONDITIONS_DEFAULTS = {
     "AIR": {"FLIP": False},
     "JUMP": {"FLIP": False},
-    "AIM": {"FLIP": False},
+    "AIM": {"FLIP": False, "RANGE": 75, "REQUIRE SIGHT": False},
     "ULT": {"FLIP": False},
-    "BAR": {"AMOUNT": 2, "FLIP": False},
+    "BAR": {"AMOUNT": 5, "FLIP": False},
     "DUR": {"DURABILITY": 1},
-    "HP": {"AMOUNT": 1, "FLIP": False},
+    "HP": {"AMOUNT": 10, "FLIP": False},
     "DOMAIN": {"FLIP": False},
     "HOLD": {"FLIP": False},
 }

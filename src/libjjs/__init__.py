@@ -11,14 +11,14 @@ from .types import (
 from .utils import Branch, Properties
 
 __all__ = [
-    "Character",
-    "Branch",
-    "Properties",
-    "BaseSkill",
-    "SkillType",
-    "MeleeType",
-    "ChaseType",
     "AwakeningType",
-    "SpecialType",
+    "BaseSkill",
+    "Branch",
+    "Character",
+    "ChaseType",
     "GenericSkill",
+    "MeleeType",
+    "Properties",
+    "SkillType",
+    "SpecialType",
 ]
