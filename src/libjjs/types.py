@@ -219,6 +219,7 @@ States = Literal[
     "Projection",
     "Bleed",
     "LastHit",
+    ""
 ]
 
 EasingStyles = Literal[

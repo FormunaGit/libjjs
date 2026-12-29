@@ -617,7 +617,7 @@ def TAG(
 
 
 def STATE(
-    state: States = "Stun",
+    state: States = "",
     value: float = 1,
     time: Number = 1,
     cancel_on_end: bool = False,

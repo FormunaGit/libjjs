@@ -40,4 +40,4 @@ raw_code = input("Input Character Code\n~> ").strip()
 decompressed = zstd.decompress(base64.b64decode(raw_code))
 data = unpack_embedded_json(json.loads(decompressed))
 
-print_json(data=json.loads(decompressed))
+print_json(data=data)
