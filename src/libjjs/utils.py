@@ -1,3 +1,6 @@
+from typing import cast
+
+from libjjs.defaults import PROPERTIES_DEFAULTS
 from libjjs.types import Number
 from libjjs.types import Properties as PropertiesType
 
@@ -13,6 +16,12 @@ def Branch(
     :param conditions: The conditions for the branch.
     :param properties: The properties of the branch. Use `libjjs.Properties()` for these.
     """
+    if properties:
+        properties = cast(PropertiesType, {
+            k: v
+            for k, v in properties.items()
+            if k not in PROPERTIES_DEFAULTS or PROPERTIES_DEFAULTS[k] != v
+        })
     if properties:
         return {
             "nodes": nodes,

@@ -151,7 +151,7 @@ class Character:
                         "Req": clean_branch_conds,
                     }
 
-                    if branch_props:
+                    if clean_branch_props:
                         clean_branches[branch_name]["Prop"] = clean_branch_props
 
             data = {
