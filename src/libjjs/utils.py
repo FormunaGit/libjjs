@@ -1,7 +1,11 @@
+from libjjs.types import Number
+from libjjs.types import Properties as PropertiesType
+
+
 def Branch(
     nodes: list[dict],
     conditions: list[dict] | None = None,
-    properties: dict | None = None,
+    properties: PropertiesType | None = None,
 ) -> dict:
     """Define a branch.
 
@@ -23,8 +27,8 @@ def Branch(
 
 
 def Properties(
-    damage_multiplier: float = 1,
-    knockback_multiplier: float = 1,
+    damage_multiplier: Number = 1,
+    knockback_multiplier: Number = 1,
     invincible: bool = False,
     replace_skill_if_occupied: bool = False,
     prevent_override: bool = False,
@@ -37,7 +41,7 @@ def Properties(
     no_cancel: bool = False,
     variant_tag: str = "-",
     run_in_parallel: bool = False,
-) -> dict:
+) -> PropertiesType:
     """Define the properties of a skill.
 
     :param damage_multiplier: The damage multiplier of the skill.

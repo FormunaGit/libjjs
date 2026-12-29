@@ -3,6 +3,8 @@ import json
 import sys
 from typing import Literal
 
+from libjjs.utils import Properties
+
 if sys.version_info >= (3, 14):
     from compression import zstd
 else:
@@ -10,6 +12,7 @@ else:
 
 from .defaults import CONDITIONS_DEFAULTS, NODE_DEFAULTS, PROPERTIES_DEFAULTS
 from .types import GenericSkill
+from .types import Properties as PropType
 
 
 class Character:
@@ -43,15 +46,15 @@ class Character:
         def _is_hidden(skill: GenericSkill) -> bool:
             try:
                 data = json.loads(skill["DATA"])
-                props = data.get("Prop", {})
-                return props.get("AWK", False) or props.get("AWK2", False)
-            except (json.JSONDecodeError, KeyError):
+                props = data.get("Prop") or {}
+                return bool(props.get("AWK") or props.get("AWK2"))
+            except (json.JSONDecodeError, KeyError, TypeError, AttributeError):
                 return False
 
         @staticmethod
         def _build_data(
             line: list[dict],
-            properties: dict | None = None,
+            properties: PropType | None = None,
             conditions: list[dict] | None = None,
             branches: dict[str, dict] | None = None,
         ) -> str:
@@ -62,6 +65,8 @@ class Character:
                     if k in PROPERTIES_DEFAULTS and PROPERTIES_DEFAULTS[k] == v:
                         continue
                     clean_props[k] = v
+            else:
+                clean_props = None
 
             # clean default values in nodes
             clean_line = []
@@ -69,7 +74,7 @@ class Character:
                 k_name = node.get("K_NAME")
                 if k_name in NODE_DEFAULTS:
                     defaults = NODE_DEFAULTS[k_name]
-                    # keep K_NAME but slime out matching defaults
+                    # keep K_NAME but wipe out matching defaults
                     clean_node = {
                         k: v
                         for k, v in node.items()
@@ -143,9 +148,11 @@ class Character:
 
                     clean_branches[branch_name] = {
                         "Line": clean_branch_line,
-                        "Prop": clean_branch_props,
                         "Req": clean_branch_conds,
                     }
+
+                    if branch_props:
+                        clean_branches[branch_name]["Prop"] = clean_branch_props
 
             data = {
                 "Line": clean_line,
@@ -170,7 +177,7 @@ class Character:
             duration: int | None = None,
             delay: int | None = None,
             color: str | None = None,
-            properties: dict | None = None,
+            properties: PropType | None = None,
             conditions: list[dict] | None = None,
             branches: dict[str, dict] | None = None,
         ):
@@ -216,7 +223,7 @@ class Character:
             key: int | None = None,
             add: bool = False,
             tooltip: str | None = None,
-            properties: dict | None = None,
+            properties: PropType | None = None,
             conditions: list[dict] | None = None,
             branches: dict[str, dict] | None = None,
         ):
@@ -240,7 +247,7 @@ class Character:
                 key=key,
                 add=add,
                 tooltip=tooltip,
-                properties=properties,
+                properties=properties or Properties(),
                 conditions=conditions,
                 branches=branches,
             )
@@ -250,7 +257,7 @@ class Character:
             name: str,
             line: list[dict],
             cooldown: float = 0,
-            properties: dict | None = None,
+            properties: PropType | None = None,
             conditions: list[dict] | None = None,
             branches: dict[str, dict] | None = None,
         ):
@@ -277,7 +284,7 @@ class Character:
             self,
             name: str,
             line: list[dict],
-            properties: dict | None = None,
+            properties: PropType | None = None,
             conditions: list[dict] | None = None,
             branches: dict[str, dict] | None = None,
         ):
@@ -303,7 +310,7 @@ class Character:
             name: str,
             line: list[dict],
             cooldown: float = 0,
-            properties: dict | None = None,
+            properties: PropType | None = None,
             conditions: list[dict] | None = None,
             branches: dict[str, dict] | None = None,
         ):
@@ -333,7 +340,7 @@ class Character:
             duration: int | None = None,
             delay: int | None = None,
             color: str | None = None,
-            properties: dict | None = None,
+            properties: PropType | None = None,
             conditions: list[dict] | None = None,
             branches: dict[str, dict] | None = None,
         ):

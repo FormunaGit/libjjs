@@ -1,5 +1,35 @@
 from typing import Literal, TypedDict
 
+Number = float | Literal["inf"]
+NodeKName = Literal['WAIT', 'SKILL', 'SPECIAL', 'ANIM', 'SFX', 'VELO', 'CONNECT', 'HITBOX', 'BRANCH', 'VISUAL', 'GRAB', 'PROJECTILE', 'COUNTER', 'TAG', 'STATE', 'TELEPORT', 'PARTICLE', 'NPC', 'NPCCMD', 'ULTGIB', 'HPGIB', 'EVGIB', 'HITCNCL', 'SETCD', 'LOOP', 'LOOK', 'SETMELEE']
+ConditionKName = Literal["AIR", "AIM", "ULT", "BAR", "HP", "DUR", "DOMAIN", "JUMP", "HOLD"]
+
+class Properties(TypedDict):
+    DMG: Number | None
+    KNOCK: Number | None
+    INV: bool | None
+    REP: bool | None
+    REP2: bool | None
+    AWK: bool | None
+    KEEP: bool | None
+    AWK2: bool | None
+    USE: bool | None
+    USEONDEATH: bool | None
+    NOSTUN: bool | None
+    NOCANCEL: bool | None
+    VAR: str | None
+    PARALLEL: bool | None
+
+class Node(TypedDict):
+    K_NAME: NodeKName
+
+class Condition(TypedDict):
+    K_NAME: ConditionKName
+
+class Branch(TypedDict):
+    Line: list[Node]
+    Prop: Properties
+    Req: list[Condition]
 
 class BaseSkill(TypedDict):  # every skilltype has these fields
     NAME: str
@@ -37,8 +67,6 @@ class SpecialType(BaseSkill):  # r-move ability
 GenericSkill = (
     BaseSkill | SkillType | MeleeType | ChaseType | AwakeningType | SpecialType
 )
-
-Number = float | Literal["inf"]
 
 #################################
 Specials = Literal[
