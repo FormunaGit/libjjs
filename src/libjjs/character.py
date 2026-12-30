@@ -16,8 +16,12 @@ from .types import Properties as PropType
 
 
 class Character:
-    def __init__(self):
-        """Initialize a Character instance."""
+    def __init__(self, no_minify: bool = False):
+        """Initialize a Character instance.
+
+        :param no_minify: Skip removing defaults in properties, nodes and conditions. Can make codes way bigger.
+        """
+        self.no_minify = no_minify
         self.raw: list[GenericSkill] = []
         self.create = self.CreateHelper(self)
 
@@ -51,13 +55,34 @@ class Character:
             except (json.JSONDecodeError, KeyError, TypeError, AttributeError):
                 return False
 
-        @staticmethod
         def _build_data(
+            self,
             line: list[dict],
             properties: PropType | None = None,
             conditions: list[dict] | None = None,
             branches: dict[str, dict] | None = None,
         ) -> str:
+            if self.character.no_minify:
+                data = {
+                    "Line": line,
+                    "Prop": properties if properties else None,
+                    "Req": conditions if conditions else [],
+                    "Version": 2,
+                }
+                if branches:
+                    clean_branches = {}
+                    for branch_name, branch_data in branches.items():
+                        clean_branches[branch_name] = {
+                            "Line": branch_data["nodes"],
+                            "Req": branch_data.get("conditions") or [],
+                        }
+                        if branch_data.get("properties"):
+                            clean_branches[branch_name]["Prop"] = branch_data[
+                                "properties"
+                            ]
+                    data["Branch"] = clean_branches
+                return json.dumps(data, separators=(",", ":"))
+
             # remove default properties
             clean_props = {}
             if properties:
