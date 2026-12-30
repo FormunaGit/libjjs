@@ -86,7 +86,7 @@ def SPECIAL(
 # hollow purple is the default cuz its [1,1] i guess
 # use types.Animations tho pls
 def ANIMATION(
-    animation: tuple[float, float] = (1, 1),
+    animation: tuple[float, float] | str = (1, 1),
     start: float = 0,
     end: float = 10,  # non-default, but whatever (ingame default changes per animation)
     looped: bool = False,
@@ -97,7 +97,7 @@ def ANIMATION(
 ):
     """Play an animation.
 
-    :param animation: The animation to play, use types.Animations for definitions. It must be an [group, index] pair from the animation picker. Emotes use the same pair format.
+    :param animation: The animation to play, use types.Animations for definitions. It must be an [group, index] pair from the animation picker, or an animation name string like "Finger Wag" for emotes.
     :param start: The start time of the animation.
     :param end: The end time of the animation.
     :param looped: Loop the animation as long as the skill is active.
@@ -106,18 +106,23 @@ def ANIMATION(
     :param fade_out: How fast the Animation should fade out, in seconds.
     :param last_hit: Activates this NODE on a target hit in the last (value) seconds.
     """
-    if (
+    if isinstance(animation, str):
+        anim_use: list[float] | str = animation
+    elif (
         not isinstance(animation, Sequence)
-        or isinstance(animation, (str, bytes))
+        or isinstance(animation, bytes)
         or len(animation) != 2
     ):
         raise ValueError(
             "animation must be a (group, index) pair, like types.Animations values "
-            "or the [group, index] shown in the in-game animation picker"
+            "or the [group, index] shown in the in-game animation picker, or an "
+            'emote animation name like "Finger Wag"'
         )
+    else:
+        anim_use = [animation[0], animation[1]]
     return {
         "K_NAME": "ANIM",
-        "ANIM_USE": [animation[0], animation[1]],
+        "ANIM_USE": anim_use,
         "PREVIEW": [start, end],
         "SPEED": speed,
         "FADE IN": fade_in,
