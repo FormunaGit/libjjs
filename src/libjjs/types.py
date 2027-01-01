@@ -26,7 +26,7 @@ class Node(TypedDict):
 class Condition(TypedDict):
     K_NAME: ConditionKName
 
-class Branch(TypedDict):
+class Branch(TypedDict, total=False):
     Line: list[Node]
     Prop: Properties
     Req: list[Condition]

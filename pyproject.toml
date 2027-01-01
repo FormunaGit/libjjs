@@ -1,6 +1,6 @@
 [project]
 name = "libjjs"
-version = "3.2.6"
+version = "3.3.0"
 description = "A Python library for creating Jujutsu Shenanigans movesets."
 authors = [
     {name = "FormunaGit",email = "formuna@formuna.qzz.io"}

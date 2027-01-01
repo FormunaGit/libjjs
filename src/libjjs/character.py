@@ -15,6 +15,17 @@ from .types import GenericSkill
 from .types import Properties as PropType
 
 
+def _encode_value(value):
+    """Encode infinity strings the way JJS does."""
+    if isinstance(value, str) and value in ("inf", "-inf"):
+        return {"m": None, "t": "numeric", "v": value}
+    if isinstance(value, list):
+        return [_encode_value(v) for v in value]
+    if isinstance(value, dict):
+        return {k: _encode_value(v) for k, v in value.items()}
+    return value
+
+
 class Character:
     def __init__(self, no_minify: bool = False):
         """Initialize a Character instance.
@@ -55,6 +66,19 @@ class Character:
             except (json.JSONDecodeError, KeyError, TypeError, AttributeError):
                 return False
 
+        @staticmethod
+        def _strip_defaults(items: list[dict] | None, defaults_by_name: dict) -> list[dict]:
+            """Remove fields whose value is the node's default value."""
+            cleaned = []
+            for item in items or []:
+                defaults = defaults_by_name.get(item.get("K_NAME"), {})
+                cleaned.append({
+                    k: v
+                    for k, v in item.items()
+                    if k == "K_NAME" or k not in defaults or defaults[k] != v
+                })
+            return cleaned
+
         def _build_data(
             self,
             line: list[dict],
@@ -62,133 +86,44 @@ class Character:
             conditions: list[dict] | None = None,
             branches: dict[str, dict] | None = None,
         ) -> str:
-            if self.character.no_minify:
-                data = {
-                    "Line": line,
-                    "Prop": properties if properties else None,
-                    "Req": conditions if conditions else [],
-                    "Version": 2,
-                }
-                if branches:
-                    clean_branches = {}
-                    for branch_name, branch_data in branches.items():
-                        clean_branches[branch_name] = {
-                            "Line": branch_data["nodes"],
-                            "Req": branch_data.get("conditions") or [],
-                        }
-                        if branch_data.get("properties"):
-                            clean_branches[branch_name]["Prop"] = branch_data[
-                                "properties"
-                            ]
-                    data["Branch"] = clean_branches
-                return json.dumps(data, separators=(",", ":"))
-
-            # remove default properties
-            clean_props = {}
-            if properties:
-                for k, v in properties.items():
-                    if k in PROPERTIES_DEFAULTS and PROPERTIES_DEFAULTS[k] == v:
-                        continue
-                    clean_props[k] = v
-            else:
-                clean_props = None
-
-            # clean default values in nodes
-            clean_line = []
-            for node in line:
-                k_name = node.get("K_NAME")
-                if k_name in NODE_DEFAULTS:
-                    defaults = NODE_DEFAULTS[k_name]
-                    # keep K_NAME but wipe out matching defaults
-                    clean_node = {
-                        k: v
-                        for k, v in node.items()
-                        if k == "K_NAME" or k not in defaults or defaults[k] != v
-                    }
-                    clean_line.append(clean_node)
-                else:
-                    clean_line.append(node)
-
-            # clean conditions
-            clean_conds = []
-            if conditions:
-                for cond in conditions:
-                    c_name = cond.get("K_NAME")
-                    if c_name in CONDITIONS_DEFAULTS:
-                        defaults = CONDITIONS_DEFAULTS[c_name]
-                        clean_cond = {
-                            k: v
-                            for k, v in cond.items()
-                            if k == "K_NAME" or k not in defaults or defaults[k] != v
-                        }
-                        clean_conds.append(clean_cond)
-                    else:
-                        clean_conds.append(cond)
-
-            # clean branches
-            clean_branches = {}
-            if branches:
-                for branch_name, branch_data in branches.items():
-                    branch_line = branch_data["nodes"]
-                    branch_conds = branch_data.get("conditions")
-                    branch_props = branch_data.get("properties")
-                    clean_branch_props = {}
-                    if branch_props:
-                        for k, v in branch_props.items():
-                            if k in PROPERTIES_DEFAULTS and PROPERTIES_DEFAULTS[k] == v:
-                                continue
-                            clean_branch_props[k] = v
-                    clean_branch_line = []
-                    for node in branch_line:
-                        k_name = node.get("K_NAME")
-                        if k_name in NODE_DEFAULTS:
-                            defaults = NODE_DEFAULTS[k_name]
-                            clean_node = {
-                                k: v
-                                for k, v in node.items()
-                                if k == "K_NAME"
-                                or k not in defaults
-                                or defaults[k] != v
-                            }
-                            clean_branch_line.append(clean_node)
-                        else:
-                            clean_branch_line.append(node)
-
-                    clean_branch_conds = []
-                    if branch_conds:
-                        for cond in branch_conds:
-                            c_name = cond.get("K_NAME")
-                            if c_name in CONDITIONS_DEFAULTS:
-                                defaults = CONDITIONS_DEFAULTS[c_name]
-                                clean_cond = {
-                                    k: v
-                                    for k, v in cond.items()
-                                    if k == "K_NAME"
-                                    or k not in defaults
-                                    or defaults[k] != v
-                                }
-                                clean_branch_conds.append(clean_cond)
-                            else:
-                                clean_branch_conds.append(cond)
-
-                    clean_branches[branch_name] = {
-                        "Line": clean_branch_line,
-                        "Req": clean_branch_conds,
-                    }
-
-                    if clean_branch_props:
-                        clean_branches[branch_name]["Prop"] = clean_branch_props
-
-            data = {
-                "Line": clean_line,
-                "Prop": clean_props,
-                "Req": clean_conds,
-                "Version": 2,
+            # remove branch only thing
+            props = {
+                k: v for k, v in (properties or {}).items() if k != "PARALLEL"
             }
-            if clean_branches:
+            if self.character.no_minify:
+                clean_props = props
+                clean_line = line
+                clean_conds = conditions or []
+            else:
+                # remove default properties, nodes and conditions
+                clean_props = {
+                    k: v
+                    for k, v in props.items()
+                    if k not in PROPERTIES_DEFAULTS or PROPERTIES_DEFAULTS[k] != v
+                }
+                clean_line = self._strip_defaults(line, NODE_DEFAULTS)
+                clean_conds = self._strip_defaults(conditions, CONDITIONS_DEFAULTS)
+
+            data: dict[str, object] = {
+                "Line": clean_line,
+                "Prop": clean_props or [],
+                "Req": clean_conds,
+            }
+            # branches stay unminified, like real JJS codes
+            if branches:
+                clean_branches: dict[str, dict[str, object]] = {}
+                for name, branch_data in branches.items():
+                    branch: dict[str, object] = {
+                        "Line": branch_data["nodes"],
+                        "Req": branch_data.get("conditions") or [],
+                    }
+                    if branch_data.get("properties"):
+                        # full properties, so JJS does not reset inherited ones
+                        branch["Prop"] = branch_data["properties"]
+                    clean_branches[name] = branch
                 data["Branch"] = clean_branches
 
-            return json.dumps(data, separators=(",", ":"))
+            return json.dumps(_encode_value(data), separators=(",", ":"))
 
         def _create(
             self,

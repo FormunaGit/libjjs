@@ -1,6 +1,3 @@
-from typing import cast
-
-from libjjs.defaults import PROPERTIES_DEFAULTS
 from libjjs.types import Number
 from libjjs.types import Properties as PropertiesType
 
@@ -14,25 +11,15 @@ def Branch(
 
     :param nodes: The nodes in the branch.
     :param conditions: The conditions for the branch.
-    :param properties: The properties of the branch. Use `libjjs.Properties()` for these.
+    :param properties: The properties of the branch. Use `libjjs.Properties()` for these, or leave alone to inherit the regular branch's Properties.
     """
+    branch: dict[str, object] = {
+        "nodes": nodes,
+        "conditions": conditions or [],
+    }
     if properties:
-        properties = cast(PropertiesType, {
-            k: v
-            for k, v in properties.items()
-            if k not in PROPERTIES_DEFAULTS or PROPERTIES_DEFAULTS[k] != v
-        })
-    if properties:
-        return {
-            "nodes": nodes,
-            "conditions": conditions or [],
-            "properties": properties,
-        }
-    else:
-        return {
-            "nodes": nodes,
-            "conditions": conditions or [],
-        }  # for some reason jjs still tries to add custom properties, TODO: fix that
+        branch["properties"] = properties
+    return branch
 
 
 def Properties(
@@ -66,7 +53,7 @@ def Properties(
     :param no_stun: Whether the skill allows using other skills while active.
     :param no_cancel: Whether the skill ignores cancelling due to taking damage.
     :param variant_tag: The variant tag of the skill.
-    :param run_in_parallel: Whether to run the branch without stopping the previous one. Has no effect if running on Default.
+    :param run_in_parallel: Whether to run the branch without stopping the previous one. (BRANCH-ONLY)
     """
     return {
         "DMG": damage_multiplier,
